@@ -1,7 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     BedDouble,
-    Building2,
     ChevronDown,
     Home,
     LogOut,
@@ -10,6 +9,7 @@ import {
     User,
     Wrench,
 } from 'lucide-react';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { FlashToast } from '@/components/kosku/flash-toast';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -104,8 +104,8 @@ export default function TenantLayout({
                             href={tenantDashboard()}
                             className="flex items-center gap-2.5"
                         >
-                            <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                                <Building2 className="size-4" />
+                            <div className="flex size-9 items-center justify-center overflow-hidden rounded-lg bg-white shadow-xs ring-1 ring-border">
+                                <AppLogoIcon className="size-8 object-contain" />
                             </div>
                             <div className="flex items-center gap-2">
                                 <span className="text-base font-semibold tracking-tight">

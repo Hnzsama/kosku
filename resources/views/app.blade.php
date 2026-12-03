@@ -30,9 +30,35 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @php
+            $appName = config('app.name', 'KosKu');
+            $ogDescription = 'Sistem manajemen kos modern untuk pemilik, penjaga, dan penghuni — kelola kamar, tagihan, pembayaran online, kunjungan, dan komplain dalam satu aplikasi.';
+            $ogImage = asset('web-app-manifest-512x512.png');
+        @endphp
+
+        <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="shortcut icon" href="/favicon.ico">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+        <meta name="apple-mobile-web-app-title" content="{{ $appName }}">
+        <link rel="manifest" href="/site.webmanifest">
+        <meta name="theme-color" content="#ffffff">
+
+        <meta name="robots" content="index, follow">
+        <meta inertia name="description" content="{{ $ogDescription }}">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:site_name" content="{{ $appName }}">
+        <meta inertia property="og:title" content="{{ $appName }} — Manajemen Kos Modern">
+        <meta inertia property="og:description" content="{{ $ogDescription }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ $ogImage }}">
+        <meta property="og:image:width" content="512">
+        <meta property="og:image:height" content="512">
+        <meta name="twitter:card" content="summary">
+        <meta inertia name="twitter:title" content="{{ $appName }} — Manajemen Kos Modern">
+        <meta inertia name="twitter:description" content="{{ $ogDescription }}">
+        <meta name="twitter:image" content="{{ $ogImage }}">
 
         @fonts
 
