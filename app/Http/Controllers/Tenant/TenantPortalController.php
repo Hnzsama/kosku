@@ -18,13 +18,12 @@ use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Room;
-use App\Models\RoomType;
 use App\Models\RoomVisit;
-use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\Billing\MidtransService;
+use App\Services\RoomCatalogService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,61 +78,10 @@ class TenantPortalController extends Controller
         ]);
     }
 
-    public function rooms(Request $request): Response
+    public function rooms(Request $request, RoomCatalogService $catalog): Response
     {
         /** @var User $user */
         $user = $request->user();
-
-        $roomTypes = RoomType::query()
-            ->withCount([
-                'rooms as total_rooms',
-                'rooms as available_rooms' => fn ($q) => $q->where('status', RoomStatus::Available),
-            ])
-            ->orderBy('base_monthly_price')
-            ->get()
-            ->map(fn (RoomType $type): array => [
-                'id' => $type->id,
-                'name' => $type->name,
-                'description' => $type->description,
-                'base_monthly_price' => $type->base_monthly_price,
-                'deposit_amount' => $type->deposit_amount,
-                'facilities' => $type->facilities ?? [],
-                'available_rooms' => (int) $type->getAttribute('available_rooms'),
-                'total_rooms' => (int) $type->getAttribute('total_rooms'),
-            ])
-            ->values()
-            ->all();
-
-        $rooms = Room::query()
-            ->with(['roomType', 'images', 'inventories'])
-            ->orderBy('floor')
-            ->orderBy('code')
-            ->get()
-            ->map(fn (Room $room): array => [
-                'id' => $room->id,
-                'code' => $room->code,
-                'floor' => $room->floor,
-                'status' => $room->status->value,
-                'room_type_id' => $room->room_type_id,
-                'room_type_name' => $room->roomType->name,
-                'room_type_description' => $room->roomType->description,
-                'monthly_price' => $room->monthly_price ?? $room->roomType->base_monthly_price,
-                'deposit_amount' => $room->roomType->deposit_amount,
-                'facilities' => $room->roomType->facilities ?? [],
-                'inventories' => $room->inventories->map(fn ($inv): array => [
-                    'id' => $inv->id,
-                    'item_name' => $inv->item_name,
-                    'quantity' => $inv->quantity,
-                    'condition' => $inv->condition->value,
-                ])->values()->all(),
-                'notes' => $room->notes,
-                'images' => $room->images->map(fn ($img): array => [
-                    'id' => $img->id,
-                    'url' => $img->url,
-                ])->values()->all(),
-            ])
-            ->values()
-            ->all();
 
         $visits = RoomVisit::query()
             ->with('room:id,code')
@@ -156,10 +104,10 @@ class TenantPortalController extends Controller
             ->all();
 
         return Inertia::render('tenant/rooms', [
-            'roomTypes' => $roomTypes,
-            'rooms' => $rooms,
+            'roomTypes' => $catalog->roomTypes(),
+            'rooms' => $catalog->rooms(),
             'visits' => $visits,
-            'contactPerson' => $this->resolveContactPerson(),
+            'contactPerson' => $catalog->contactPerson(),
         ]);
     }
 
@@ -534,18 +482,7 @@ class TenantPortalController extends Controller
      */
     private function resolveContactPerson(): array
     {
-        $name = (string) Setting::getValue('kos_cp_name', 'Pengelola KosKu');
-        $phone = (string) Setting::getValue('kos_cp_phone', (string) Setting::getValue('kos_phone', ''));
-        $digits = preg_replace('/\D+/', '', $phone) ?? '';
-        if (str_starts_with($digits, '0')) {
-            $digits = '62'.substr($digits, 1);
-        }
-
-        return [
-            'name' => $name,
-            'phone' => $phone,
-            'whatsapp_number' => $digits,
-        ];
+        return app(RoomCatalogService::class)->contactPerson();
     }
 
     /**
